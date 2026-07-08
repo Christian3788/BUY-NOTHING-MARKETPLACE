@@ -1,25 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { fetchListings } from '../lib/listings';
-
-interface ListingItem {
-  id: string;
-  title: string;
-  description: string;
-  type: 'gift' | 'wish';
-  status: string;
-}
+import { fetchListings, ListingRecord } from '../lib/listings';
 
 export default function ListingsScreen() {
   const [selectedType, setSelectedType] = useState<'all' | 'gift' | 'wish'>('all');
-  const [items, setItems] = useState<ListingItem[]>([]);
+  const [items, setItems] = useState<ListingRecord[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadItems() {
       try {
-        const data = await fetchListings();
-        setItems(data as ListingItem[]);
+        setItems(await fetchListings());
       } finally {
         setLoading(false);
       }
@@ -58,6 +49,10 @@ export default function ListingsScreen() {
               <Text style={styles.cardTitle}>{item.title}</Text>
               <Text style={styles.cardDescription}>{item.description}</Text>
               <Text style={styles.cardMeta}>{item.type.toUpperCase()} • {item.status}</Text>
+              {item.image_url ? <Text style={styles.cardMeta}>Image: {item.image_url}</Text> : null}
+              {item.latitude != null && item.longitude != null ? (
+                <Text style={styles.cardMeta}>{item.latitude.toFixed(4)}, {item.longitude.toFixed(4)}</Text>
+              ) : null}
             </View>
           )}
         />

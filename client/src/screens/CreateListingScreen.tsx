@@ -6,6 +6,9 @@ export default function CreateListingScreen() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [type, setType] = useState<'gift' | 'wish'>('gift');
+  const [imageUrl, setImageUrl] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
 
   async function handleCreate() {
     if (!title.trim() || !description.trim()) {
@@ -13,11 +16,29 @@ export default function CreateListingScreen() {
       return;
     }
 
+    const parsedLatitude = latitude.trim() ? Number(latitude) : undefined;
+    const parsedLongitude = longitude.trim() ? Number(longitude) : undefined;
+
+    if ((latitude.trim() && Number.isNaN(parsedLatitude)) || (longitude.trim() && Number.isNaN(parsedLongitude))) {
+      Alert.alert('Please use numeric coordinates');
+      return;
+    }
+
     try {
-      await createListing({ title: title.trim(), description: description.trim(), type });
+      await createListing({
+        title: title.trim(),
+        description: description.trim(),
+        type,
+        imageUrl: imageUrl.trim(),
+        latitude: parsedLatitude,
+        longitude: parsedLongitude,
+      });
       Alert.alert('Listing ready', `Created ${title}`);
       setTitle('');
       setDescription('');
+      setImageUrl('');
+      setLatitude('');
+      setLongitude('');
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to create listing';
       Alert.alert('Create failed', message);
@@ -27,12 +48,7 @@ export default function CreateListingScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Create listing</Text>
-      <TextInput
-        onChangeText={setTitle}
-        placeholder="Title"
-        style={styles.input}
-        value={title}
-      />
+      <TextInput onChangeText={setTitle} placeholder="Title" style={styles.input} value={title} />
       <TextInput
         multiline
         onChangeText={setDescription}
@@ -40,6 +56,23 @@ export default function CreateListingScreen() {
         style={[styles.input, styles.textArea]}
         value={description}
       />
+      <TextInput onChangeText={setImageUrl} placeholder="Image URL (optional)" style={styles.input} value={imageUrl} />
+      <View style={styles.coordinateRow}>
+        <TextInput
+          keyboardType="numeric"
+          onChangeText={setLatitude}
+          placeholder="Latitude"
+          style={[styles.input, styles.coordinateInput]}
+          value={latitude}
+        />
+        <TextInput
+          keyboardType="numeric"
+          onChangeText={setLongitude}
+          placeholder="Longitude"
+          style={[styles.input, styles.coordinateInput]}
+          value={longitude}
+        />
+      </View>
       <View style={styles.typeRow}>
         {(['gift', 'wish'] as const).map((option) => (
           <TouchableOpacity
@@ -82,10 +115,18 @@ const styles = StyleSheet.create({
     minHeight: 100,
     textAlignVertical: 'top',
   },
+  coordinateRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  coordinateInput: {
+    flex: 1,
+  },
   typeRow: {
     flexDirection: 'row',
     gap: 8,
     marginBottom: 12,
+    marginTop: 4,
   },
   typeChip: {
     backgroundColor: '#e5ebf5',
