@@ -1,0 +1,10 @@
+{
+  "name": "buy-nothing-marketplace",
+  "private": true,
+  "workspaces": [
+    "client"
+  ],
+  "scripts": {
+    "client": "npm --prefix client start"
+  }
+}
